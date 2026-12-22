@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Torre di Hanoi</title>
+  <style>
+    /* =========================================
+       DESIGN TOKENS & TEMI
+       Ispirato al design scandinavo, Dieter Rams / Braun e Mini Metro
+       ========================================= */
+    :root,
+    [data-theme="light"] {
+      --bg: #f4f2ee;
+      --surface: #ffffff;
+      --surface-subtle: #ebe8e1;
+      --border: #dfd9cf;
+      --border-strong: #c8c0b4;
+      --text: #1d1e20;
+      --text-muted: #65625c;
+      --accent: #2c2d30;
+      --accent-hover: #17181a;
+      --accent-text: #f4f2ee;
+      --wood-base-top: #7d6854;
+      --wood-base-bot: #5c4b3b;
+      --peg-light: #d5cfc5;
+      --peg-mid: #b3aba0;
+      --peg-dark: #8c8479;
+      --cursor: #2c2d30;
+      --cursor-bg: rgba(44, 45, 48, 0.045);
+      --danger: #c0392b;
+      --success: #2f7d52;
+      --shadow-board: 0 1px 2px rgba(29, 30, 32, 0.04), 0 12px 32px rgba(29, 30, 32, 0.05);
+      --shadow-btn: 0 1px 2px rgba(29, 30, 32, 0.04);
+      --shadow-modal: 0 24px 64px rgba(29, 30, 32, 0.16);
+      --overlay-bg: rgba(244, 242, 238, 0.86);
+      --contact-shadow: rgba(29, 30, 32, 0.2);
+    }
+
+    [data-theme="dark"] {
+      --bg: #141517;
+      --surface: #1e2024;
+      --surface-subtle: #282b30;
+      --border: #2e3238;
+      --border-strong: #434851;
+      --text: #eae8e3;
+      --text-muted: #989b9f;
+      --accent: #e5e2dc;
+      --accent-hover: #f5f3ef;
+      --accent-text: #141517;
+      --wood-base-top: #514a44;
+      --wood-base-bot: #37322e;
+      --peg-light: #71767e;
+      --peg-mid: #535860;
+      --peg-dark: #383c42;
+      --cursor: #eae8e3;
+      --cursor-bg: rgba(234, 232, 227, 0.055);
+      --danger: #e06c65;
+      --success: #5fb885;
+      --shadow-board: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 40px rgba(0, 0, 0, 0.28);
+      --shadow-btn: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.55);
+      --overlay-bg: rgba(20, 21, 23, 0.86);
+      --contact-shadow: rgba(0, 0, 0, 0.45);
+    }
+
+    /* =========================================
+       RESET & BASE
+       ========================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+    }
+
+    body {
+      font-family: "Inter", "Noto Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    /* =========================================
+       HEADER MINIMALISTA
+       ========================================= */
+    .topbar {
+      width: 100%;
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 1.15rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 0.7rem;
+    }
+
+    .brand h1 {
+      font-size: 1.12rem;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      margin: 0;
+    }
+
+    .brand .subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      display: none;
+    }
+
+    @media (min-width: 640px) {
+      .brand .subtitle {
+        display: inline;
+      }
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.48rem 0.78rem;
+      font-size: 0.84rem;
+      font-weight: 500;
+      font-family: inherit;
+      color: var(--text);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      cursor: pointer;
+      box-shadow: var(--shadow-btn);
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.1s ease;
+    }
+
+    .btn:hover {
+      background-color: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--cursor);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .btn-label {
+      display: none;
+    }
+
+    @media (min-width: 640px) {
+      .btn-label {
+        display: inline;
+      }
+    }
+
+    /* =========================================
+       AREA PRINCIPALE & SCACCHIERA
+       ========================================= */
+    .main {
+      flex: 1;
+      width: 100%;
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0.25rem 1.25rem 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+    }
+
+    .board-card {
+      width: 100%;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.75rem 1rem 1.4rem;
+      box-shadow: var(--shadow-board);
+      position: relative;
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    @media (min-width: 640px) {
+      .board-card {
+        padding: 2.25rem 2.25rem 1.65rem;
+      }
+    }
+
+    .pegs-container {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      width: 100%;
+      height: clamp(260px, 47vh, 400px);
+      position: relative;
+    }
+
+    @media (min-width: 640px) {
+      .pegs-container {
+        gap: 1.5rem;
+      }
+    }
+
+    .peg-slot {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      border-radius: 12px;
+      cursor: pointer;
+      padding-top: 72px; /* Spazio per l'anello sollevato */
+      transition: background-color 0.18s ease;
+    }
+
+    .peg-slot.is-selected {
+      background-color: var(--cursor-bg);
+    }
+
+    /* Indicatore discreto in alto sopra il piolo selezionato */
+    .peg-cursor {
+      position: absolute;
+      top: 10px;
+      width: 28px;
+      height: 3px;
+      border-radius: 999px;
+      background-color: var(--cursor);
+      opacity: 0;
+      transform: scaleX(0.5);
+      transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .peg-slot.is-selected .peg-cursor {
+      opacity: 0.85;
+      transform: scaleX(1);
+    }
+
+    /* Piolo verticale cilindrico sottile */
+    .peg-rod {
+      position: absolute;
+      bottom: 14px;
+      width: 9px;
+      height: calc(100% - 86px);
+      background: linear-gradient(90deg, var(--peg-dark) 0%, var(--peg-light) 38%, var(--peg-mid) 72%, var(--peg-dark) 100%);
+      border-radius: 5px 5px 0 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 2px 0 6px rgba(0, 0, 0, 0.08);
+      z-index: 1;
+    }
+
+    /* Base arrotondata con ombreggiatura di contatto */
+    .peg-base {
+      width: 92%;
+      height: 14px;
+      background: linear-gradient(180deg, var(--wood-base-top) 0%, var(--wood-base-bot) 100%);
+      border-radius: 7px;
+      box-shadow: 0 3px 6px var(--contact-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      z-index: 2;
+    }
+
+    /* Pila degli anelli */
+    .disks-stack {
+      position: absolute;
+      bottom: 14px;
+      left: 0;
+      right: 0;
+      height: calc(100% - 86px);
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      justify-content: flex-start;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Singolo anello smussato e tattile */
+    .disk {
+      height: var(--disk-height, 24px);
+      border-radius: 8px;
+      background-image: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.2) 0%,
+        rgba(255, 255, 255, 0.04) 48%,
+        rgba(0, 0, 0, 0.14) 100%
+      );
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        0 2px 3px rgba(0, 0, 0, 0.16);
+      margin-bottom: 1.5px;
+      flex-shrink: 0;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease;
+      position: relative;
+    }
+
+    .disk.is-landing {
+      animation: diskDrop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes diskDrop {
+      0% { transform: translateY(-10px); }
+      72% { transform: translateY(1px); }
+      100% { transform: translateY(0); }
+    }
+
+    /* Anello sollevato sopra il piolo selezionato */
+    .floating-disk-layer {
+      position: absolute;
+      top: 18px;
+      left: 0;
+      right: 0;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .floating-disk-layer .disk {
+      margin-bottom: 0;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.32),
+        0 12px 22px rgba(0, 0, 0, 0.2);
+      animation: diskFloatIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes diskFloatIn {
+      0% { transform: translateY(12px) scale(0.97); opacity: 0.85; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    /* Shake orizzontale per mossa non valida */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      22% { transform: translateX(-7px); }
+      55% { transform: translateX(7px); }
+      82% { transform: translateX(-3px); }
+    }
+
+    .shake {
+      animation: shake 0.28s ease;
+    }
+
+    /* Indicatori minimali 1, 2, 3 sotto ogni torre */
+    .peg-labels {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      margin-top: 0.7rem;
+      text-align: center;
+    }
+
+    @media (min-width: 640px) {
+      .peg-labels {
+        gap: 1.5rem;
+      }
+    }
+
+    .peg-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: color 0.16s ease;
+    }
+
+    .peg-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background-color: var(--surface-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+    }
+
+    .peg-label.is-selected {
+      color: var(--text);
+    }
+
+    .peg-label.is-selected .peg-badge {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      transform: translateY(-1px);
+    }
+
+    /* =========================================
+       FOOTER / BARRA DI STATO (MOSSE & TIMER)
+       ========================================= */
+    .status-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .metrics-row {
+      display: flex;
+      align-items: baseline;
+      gap: 1.25rem;
+    }
+
+    .moves-counter {
+      font-size: 1.85rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      transition: color 0.2s ease;
+    }
+
+    .moves-counter .sep {
+      color: var(--text-muted);
+      font-weight: 400;
+      margin: 0 0.2rem;
+    }
+
+    .moves-counter .min-moves {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .moves-counter.is-over {
+      color: var(--danger);
+    }
+
+    .moves-counter.is-over .sep,
+    .moves-counter.is-over .min-moves {
+      color: var(--danger);
+      opacity: 0.85;
+    }
+
+    .timer-display {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.2rem 0.55rem;
+      border-radius: 7px;
+    }
+
+    .hint-line {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      text-align: center;
+    }
+
+    kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.72rem;
+      padding: 0.14rem 0.42rem;
+      border-radius: 5px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      box-shadow: 0 1px 0 var(--border-strong);
+    }
+
+    /* =========================================
+       BANNER DI VITTORIA
+       ========================================= */
+    .victory-banner {
+      position: absolute;
+      inset: 0;
+      background-color: var(--overlay-bg);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      padding: 1.5rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+
+    .victory-banner.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .victory-content {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.9rem 2.1rem;
+      max-width: 380px;
+      width: 100%;
+      text-align: center;
+      box-shadow: var(--shadow-modal);
+      transform: translateY(8px) scale(0.98);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .victory-banner.is-visible .victory-content {
+      transform: translateY(0) scale(1);
+    }
+
+    .perfect-badge {
+      display: inline-block;
+      margin-bottom: 0.65rem;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background-color: rgba(47, 125, 82, 0.12);
+      color: var(--success);
+    }
+
+    .victory-content h2 {
+      margin: 0 0 0.45rem;
+      font-size: 1.38rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .victory-stats {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      margin: 1rem 0 1.4rem;
+      padding: 0.85rem 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .stat-value {
+      font-size: 1.2rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .victory-actions {
+      display: flex;
+      gap: 0.55rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================
+       MODALE IMPOSTAZIONI
+       ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.34);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 470px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-modal);
+      transform: translateY(10px) scale(0.98);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-backdrop.is-open .modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.05rem 1.35rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .icon-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 0.35rem;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .icon-close:hover {
+      background-color: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .modal-body {
+      padding: 1.3rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.3rem;
+    }
+
+    .setting-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .setting-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .setting-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .segmented {
+      display: inline-flex;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px;
+    }
+
+    .segmented button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 0.36rem 0.78rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .segmented button.is-active {
+      background-color: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-btn);
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+      background-color: var(--surface);
+    }
+
+    .stepper button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      font-size: 1.05rem;
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+
+    .stepper button:hover:not(:disabled) {
+      background-color: var(--surface-subtle);
+    }
+
+    .stepper button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .stepper .stepper-value {
+      min-width: 38px;
+      text-align: center;
+      font-size: 0.92rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      line-height: 34px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .divider {
+      height: 1px;
+      background-color: var(--border);
+    }
+
+    .instructions-list {
+      margin: 0;
+      padding-left: 1.15rem;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.32rem;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.48rem 0.95rem;
+      align-items: center;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    .controls-grid .keys {
+      display: flex;
+      gap: 0.25rem;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header minimalista -->
+  <header class="topbar">
+    <div class="brand">
+      <h1>Torre di Hanoi</h1>
+      <span class="subtitle" id="diskSummary">4 anelli</span>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn" id="btnRestart" title="Ricomincia (R)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+        <span class="btn-label">Ricomincia</span>
+      </button>
+
+      <button type="button" class="btn" id="btnFullscreen" title="Schermo intero (F)">
+        <svg id="fsIconEnter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+          <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+          <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+          <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+        </svg>
+        <svg id="fsIconExit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+          <path d="M8 3v3a2 2 0 0 1-2 2H3" />
+          <path d="M21 8h-3a2 2 0 0 1-2-2V3" />
+          <path d="M3 16h3a2 2 0 0 1 2 2v3" />
+          <path d="M16 21v-3a2 2 0 0 1 2-2h3" />
+        </svg>
+        <span class="btn-label" id="fsLabel">Schermo intero</span>
+      </button>
+
+      <button type="button" class="btn" id="btnSettings" title="Impostazioni">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+        <span class="btn-label">Impostazioni</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Area principale -->
+  <main class="main">
+    <section class="board-card" aria-label="Piano di gioco Torre di Hanoi">
+      <div class="pegs-container" id="pegsContainer">
+        <!-- Torre 1 -->
+        <div class="peg-slot" data-peg="0" role="button" tabindex="-1" aria-label="Torre 1">
+          <div class="peg-cursor"></div>
+          <div class="floating-disk-layer"></div>
+          <div class="peg-rod"></div>
+          <div class="disks-stack"></div>
+          <div class="peg-base"></div>
+        </div>
+        <!-- Torre 2 -->
+        <div class="peg-slot" data-peg="1" role="button" tabindex="-1" aria-label="Torre 2">
+          <div class="peg-cursor"></div>
+          <div class="floating-disk-layer"></div>
+          <div class="peg-rod"></div>
+          <div class="disks-stack"></div>
+          <div class="peg-base"></div>
+        </div>
+        <!-- Torre 3 -->
+        <div class="peg-slot" data-peg="2" role="button" tabindex="-1" aria-label="Torre 3">
+          <div class="peg-cursor"></div>
+          <div class="floating-disk-layer"></div>
+          <div class="peg-rod"></div>
+          <div class="disks-stack"></div>
+          <div class="peg-base"></div>
+        </div>
+      </div>
+
+      <div class="peg-labels">
+        <span class="peg-label" data-label="0"><span class="peg-badge">1</span></span>
+        <span class="peg-label" data-label="1"><span class="peg-badge">2</span></span>
+        <span class="peg-label" data-label="2"><span class="peg-badge">3</span></span>
+      </div>
+
+      <!-- Banner di vittoria -->
+      <div class="victory-banner" id="victoryBanner" aria-live="polite">
+        <div class="victory-content">
+          <div class="perfect-badge" id="perfectBadge" style="display:none;">Perfetto</div>
+          <h2 id="victoryTitle">Completato</h2>
+          <div class="victory-stats">
+            <div class="stat-item">
+              <span class="stat-value" id="victoryMoves">15 / 15</span>
+              <span class="stat-label">Mosse</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value" id="victoryTime">00:00</span>
+              <span class="stat-label">Tempo</span>
+            </div>
+          </div>
+          <div class="victory-actions">
+            <button type="button" class="btn" id="btnPlayAgain">Rigioca</button>
+            <button type="button" class="btn btn-primary" id="btnNextLevel">Livello successivo</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Barra di stato sotto la base delle torri -->
+    <div class="status-bar">
+      <div class="metrics-row">
+        <div class="moves-counter" id="movesCounter" aria-live="polite" title="Mosse effettuate / Mosse minime necessarie">
+          <span id="movesDone">0</span><span class="sep">/</span><span class="min-moves" id="movesMin">15</span>
+        </div>
+        <div class="timer-display" id="timerDisplay" aria-label="Tempo trascorso">00:00</div>
+      </div>
+      <div class="hint-line">
+        <span><kbd>←</kbd> <kbd>→</kbd> o <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> seleziona</span>
+        <span><kbd>Invio</kbd> solleva / posa</span>
+        <span><kbd>Esc</kbd> annulla</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modale Impostazioni -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="settingsTitle">Impostazioni</h2>
+        <button type="button" class="icon-close" id="btnCloseSettings" aria-label="Chiudi impostazioni">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Tema Chiaro / Scuro -->
+        <div class="setting-group">
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Tema</div>
+              <div class="setting-desc">Carta calda chiara o ardesia scura</div>
+            </div>
+            <div class="segmented" role="group" aria-label="Tema">
+              <button type="button" id="themeLightBtn">Chiaro</button>
+              <button type="button" id="themeDarkBtn">Scuro</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Audio -->
+        <div class="setting-group">
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Suono</div>
+              <div class="setting-desc">Feedback tattile procedurale</div>
+            </div>
+            <div class="segmented" role="group" aria-label="Suono">
+              <button type="button" id="soundOnBtn">Attivo</button>
+              <button type="button" id="soundOffBtn">Silenziato</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Numero di anelli (3 - 14) -->
+        <div class="setting-group">
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Numero di anelli</div>
+              <div class="setting-desc">Mosse minime: <strong id="minMovesPreview">15</strong></div>
+            </div>
+            <div class="stepper">
+              <button type="button" id="diskDec" aria-label="Riduci anelli">−</button>
+              <span class="stepper-value" id="diskCountDisplay">4</span>
+              <button type="button" id="diskInc" aria-label="Aumenta anelli">+</button>
+            </div>
+          </div>
+          <input type="range" id="diskRange" min="3" max="14" value="4" aria-label="Seleziona numero di anelli da 3 a 14" />
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Regole -->
+        <div class="setting-group">
+          <div class="setting-title">Regole</div>
+          <ul class="instructions-list">
+            <li>Sposta l'intera pila dalla <strong>Torre 1</strong> alla <strong>Torre 2</strong> oppure alla <strong>Torre 3</strong> (è indifferente quale delle due).</li>
+            <li>Puoi spostare solo <strong>un anello alla volta</strong>, prendendo quello più in alto.</li>
+            <li>Non puoi mai appoggiare un anello <strong>più grande</strong> sopra uno più piccolo.</li>
+          </ul>
+        </div>
+
+        <!-- Comandi da tastiera -->
+        <div class="setting-group">
+          <div class="setting-title">Comandi tastiera</div>
+          <div class="controls-grid">
+            <div class="keys"><kbd>←</kbd> <kbd>→</kbd></div>
+            <div>Sposta il cursore (anche <kbd>A</kbd> / <kbd>D</kbd>)</div>
+
+            <div class="keys"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></div>
+            <div>Seleziona direttamente Torre 1, 2 o 3</div>
+
+            <div class="keys"><kbd>Invio</kbd></div>
+            <div>Solleva o posa l'anello (anche <kbd>Spazio</kbd>)</div>
+
+            <div class="keys"><kbd>Esc</kbd></div>
+            <div>Annulla anello sollevato o chiudi impostazioni</div>
+
+            <div class="keys"><kbd>R</kbd></div>
+            <div>Ricomincia la partita</div>
+
+            <div class="keys"><kbd>F</kbd></div>
+            <div>Schermo intero</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================
+         PALETTE NATURALE PER GLI ANELLI
+         (terracotta, ocra, salvia, ardesia, senape, legno)
+         ========================================= */
+      const RING_PALETTE_LIGHT = [
+        "#c97a5b", // terracotta
+        "#d4a45c", // ocra calda
+        "#7d9678", // salvia
+        "#687c8c", // ardesia chiara
+        "#b58a66", // legno chiaro
+        "#9e6b5b", // argilla
+        "#8a8e72", // oliva spenta
+        "#5d6b78", // ardesia scura
+        "#c29357", // senape morbida
+        "#7c6452", // noce
+        "#6e7d6b", // muschio
+        "#8d5e52", // bruno caldo
+        "#4f5963", // ferro
+        "#5e4c3f"  // rovere scuro
+      ];
+
+      const RING_PALETTE_DARK = [
+        "#b86e52",
+        "#bf924f",
+        "#6e876a",
+        "#5c7080",
+        "#a17958",
+        "#8f6052",
+        "#7a7f64",
+        "#52606c",
+        "#ad834c",
+        "#705b4b",
+        "#62705f",
+        "#7d5349",
+        "#48525b",
+        "#544439"
+      ];
+
+      /* =========================================
+         AUDIO PROCEDURALE (Web Audio API)
+         ========================================= */
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (!state.sound) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      // Tap / clack legnoso caldo calibrato sulla dimensione dell'anello
+      function playWoodClick(diskSize, isLift) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const norm = state.diskCount <= 1 ? 0.5 : (diskSize - 1) / (state.diskCount - 1);
+        const baseFreq = (isLift ? 340 : 250) - norm * 120;
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const filter = ctx.createBiquadFilter();
+
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(baseFreq * 1.15, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.55, now + 0.055);
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(isLift ? 1100 : 850, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(isLift ? 0.14 : 0.2, now + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.085);
+      }
+
+      // Tono sordo e discreto per mossa non valida
+      function playErrorSound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(145, now);
+        osc.frequency.linearRampToValueAtTime(110, now + 0.11);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.14, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.14);
+      }
+
+      // Breve arpeggio caldo alla vittoria
+      function playVictorySound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+
+        const notes = [329.63, 392.0, 493.88, 659.25]; // Mi4, Sol4, Si4, Mi5
+        const start = ctx.currentTime + 0.05;
+
+        notes.forEach((freq, i) => {
+          const t = start + i * 0.095;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, t);
+
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.11, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(t);
+          osc.stop(t + 0.6);
+        });
+      }
+
+      /* =========================================
+         STATO DEL GIOCO
+         ========================================= */
+      const MIN_DISKS = 3;
+      const MAX_DISKS = 14;
+
+      const state = {
+        diskCount: loadNumber("hanoi_disks", 4, MIN_DISKS, MAX_DISKS),
+        theme: loadTheme(),
+        sound: loadBool("hanoi_sound", true),
+        pegs: [[], [], []],
+        selectedPeg: 0,
+        heldDisk: null,
+        heldFromPeg: null,
+        lastLandedDisk: null,
+        moves: 0,
+        seconds: 0,
+        timerStarted: false,
+        timerId: null,
+        won: false
+      };
+
+      /* =========================================
+         RIFERIMENTI DOM
+         ========================================= */
+      const htmlEl = document.documentElement;
+      const pegSlots = Array.from(document.querySelectorAll(".peg-slot"));
+      const pegLabels = Array.from(document.querySelectorAll(".peg-label"));
+      const movesCounter = document.getElementById("movesCounter");
+      const movesDoneEl = document.getElementById("movesDone");
+      const movesMinEl = document.getElementById("movesMin");
+      const timerDisplayEl = document.getElementById("timerDisplay");
+      const diskSummaryEl = document.getElementById("diskSummary");
+
+      const victoryBanner = document.getElementById("victoryBanner");
+      const perfectBadge = document.getElementById("perfectBadge");
+      const victoryTitle = document.getElementById("victoryTitle");
+      const victoryMoves = document.getElementById("victoryMoves");
+      const victoryTime = document.getElementById("victoryTime");
+      const btnPlayAgain = document.getElementById("btnPlayAgain");
+      const btnNextLevel = document.getElementById("btnNextLevel");
+
+      const btnRestart = document.getElementById("btnRestart");
+      const btnFullscreen = document.getElementById("btnFullscreen");
+      const fsIconEnter = document.getElementById("fsIconEnter");
+      const fsIconExit = document.getElementById("fsIconExit");
+      const fsLabel = document.getElementById("fsLabel");
+
+      const btnSettings = document.getElementById("btnSettings");
+      const settingsModal = document.getElementById("settingsModal");
+      const btnCloseSettings = document.getElementById("btnCloseSettings");
+      const themeLightBtn = document.getElementById("themeLightBtn");
+      const themeDarkBtn = document.getElementById("themeDarkBtn");
+      const soundOnBtn = document.getElementById("soundOnBtn");
+      const soundOffBtn = document.getElementById("soundOffBtn");
+
+      const diskDec = document.getElementById("diskDec");
+      const diskInc = document.getElementById("diskInc");
+      const diskRange = document.getElementById("diskRange");
+      const diskCountDisplay = document.getElementById("diskCountDisplay");
+      const minMovesPreview = document.getElementById("minMovesPreview");
+
+      /* =========================================
+         PERSISTENZA (localStorage)
+         ========================================= */
+      function loadTheme() {
+        try {
+          const saved = localStorage.getItem("hanoi_theme");
+          if (saved === "light" || saved === "dark") return saved;
+        } catch (_) {}
+        return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light";
+      }
+
+      function loadNumber(key, fallback, min, max) {
+        try {
+          const val = parseInt(localStorage.getItem(key), 10);
+          if (!Number.isNaN(val) && val >= min && val <= max) return val;
+        } catch (_) {}
+        return fallback;
+      }
+
+      function loadBool(key, fallback) {
+        try {
+          const val = localStorage.getItem(key);
+          if (val === "true") return true;
+          if (val === "false") return false;
+        } catch (_) {}
+        return fallback;
+      }
+
+      function applyTheme(theme) {
+        state.theme = theme;
+        htmlEl.setAttribute("data-theme", theme);
+        themeLightBtn.classList.toggle("is-active", theme === "light");
+        themeDarkBtn.classList.toggle("is-active", theme === "dark");
+        try {
+          localStorage.setItem("hanoi_theme", theme);
+        } catch (_) {}
+        renderBoard();
+      }
+
+      function applySound(enabled) {
+        state.sound = enabled;
+        soundOnBtn.classList.toggle("is-active", enabled);
+        soundOffBtn.classList.toggle("is-active", !enabled);
+        try {
+          localStorage.setItem("hanoi_sound", String(enabled));
+        } catch (_) {}
+        if (enabled) playWoodClick(2, true);
+      }
+
+      function getMinMoves(n) {
+        return Math.pow(2, n) - 1;
+      }
+
+      function formatTime(totalSec) {
+        const m = Math.floor(totalSec / 60);
+        const s = totalSec % 60;
+        return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+
+      /* =========================================
+         TIMER
+         ========================================= */
+      function startTimerIfNeeded() {
+        if (state.timerStarted || state.won) return;
+        state.timerStarted = true;
+        state.timerId = window.setInterval(() => {
+          state.seconds += 1;
+          timerDisplayEl.textContent = formatTime(state.seconds);
+        }, 1000);
+      }
+
+      function stopTimer() {
+        if (state.timerId !== null) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+        }
+      }
+
+      /* =========================================
+         LOGICA DEL GIOCO
+         ========================================= */
+      function resetGame(newDiskCount = state.diskCount) {
+        stopTimer();
+        state.diskCount = Math.max(MIN_DISKS, Math.min(MAX_DISKS, newDiskCount));
+        try {
+          localStorage.setItem("hanoi_disks", String(state.diskCount));
+        } catch (_) {}
+
+        state.pegs = [[], [], []];
+        for (let d = state.diskCount; d >= 1; d--) {
+          state.pegs[0].push(d);
+        }
+        state.selectedPeg = 0;
+        state.heldDisk = null;
+        state.heldFromPeg = null;
+        state.lastLandedDisk = null;
+        state.moves = 0;
+        state.seconds = 0;
+        state.timerStarted = false;
+        state.won = false;
+
+        timerDisplayEl.textContent = "00:00";
+        victoryBanner.classList.remove("is-visible");
+        updateControlsUI();
+        renderBoard();
+      }
+
+      function handlePegAction(pegIndex = state.selectedPeg) {
+        if (state.won) return;
+        state.selectedPeg = pegIndex;
+
+        // 1. Nessun anello sollevato -> prova a sollevare quello superiore
+        if (state.heldDisk === null) {
+          const peg = state.pegs[pegIndex];
+          if (peg.length === 0) {
+            playErrorSound();
+            triggerShake(pegSlots[pegIndex]);
+            renderSelection();
+            return;
+          }
+          state.heldDisk = peg.pop();
+          state.heldFromPeg = pegIndex;
+          state.lastLandedDisk = null;
+          playWoodClick(state.heldDisk, true);
+          renderBoard();
+          return;
+        }
+
+        // 2. Anello sollevato -> prova a posarlo sulla torre selezionata
+        const targetPeg = state.pegs[pegIndex];
+        const topDisk = targetPeg.length > 0 ? targetPeg[targetPeg.length - 1] : Infinity;
+
+        if (state.heldDisk < topDisk) {
+          const cameFrom = state.heldFromPeg;
+          const disk = state.heldDisk;
+          targetPeg.push(disk);
+          state.heldDisk = null;
+          state.heldFromPeg = null;
+          state.lastLandedDisk = disk;
+
+          if (cameFrom !== pegIndex) {
+            startTimerIfNeeded();
+            state.moves += 1;
+          }
+
+          playWoodClick(disk, false);
+          renderBoard();
+          checkVictory();
+        } else {
+          playErrorSound();
+          triggerShake(pegSlots[pegIndex].querySelector(".floating-disk-layer"));
+        }
+      }
+
+      function moveCursor(delta) {
+        if (state.won) return;
+        state.selectedPeg = (state.selectedPeg + delta + 3) % 3;
+        renderBoard();
+      }
+
+      function selectPegDirect(pegIndex) {
+        if (state.won || pegIndex < 0 || pegIndex > 2) return;
+        state.selectedPeg = pegIndex;
+        renderBoard();
+      }
+
+      function cancelHeldDisk() {
+        if (state.heldDisk === null) return;
+        const disk = state.heldDisk;
+        state.pegs[state.heldFromPeg].push(disk);
+        state.selectedPeg = state.heldFromPeg;
+        state.heldDisk = null;
+        state.heldFromPeg = null;
+        state.lastLandedDisk = disk;
+        playWoodClick(disk, false);
+        renderBoard();
+      }
+
+      function checkVictory() {
+        const targetPegIndex =
+          state.pegs[2].length === state.diskCount ? 2 :
+          state.pegs[1].length === state.diskCount ? 1 : -1;
+
+        if (targetPegIndex !== -1) {
+          state.won = true;
+          stopTimer();
+          playVictorySound();
+
+          const min = getMinMoves(state.diskCount);
+          const isPerfect = state.moves === min;
+
+          perfectBadge.style.display = isPerfect ? "inline-block" : "none";
+          victoryTitle.textContent = `Torre ${targetPegIndex + 1} completata`;
+          victoryMoves.textContent = `${state.moves} / ${min}`;
+          victoryTime.textContent = formatTime(state.seconds);
+          btnNextLevel.style.display = state.diskCount < MAX_DISKS ? "inline-flex" : "none";
+          victoryBanner.classList.add("is-visible");
+        }
+      }
+
+      function triggerShake(el) {
+        if (!el) return;
+        el.classList.remove("shake");
+        void el.offsetWidth;
+        el.classList.add("shake");
+      }
+
+      /* =========================================
+         RENDERING
+         ========================================= */
+      function getDiskColor(diskSize) {
+        const palette = state.theme === "dark" ? RING_PALETTE_DARK : RING_PALETTE_LIGHT;
+        return palette[(diskSize - 1) % palette.length];
+      }
+
+      function createDiskElement(diskSize, diskHeightPx, isLanding) {
+        const el = document.createElement("div");
+        el.className = "disk" + (isLanding ? " is-landing" : "");
+
+        const minW = 24;
+        const maxW = 88;
+        const ratio = state.diskCount === 1 ? 1 : (diskSize - 1) / (state.diskCount - 1);
+        const widthPercent = minW + ratio * (maxW - minW);
+
+        el.style.width = `${widthPercent}%`;
+        el.style.height = `${diskHeightPx}px`;
+        el.style.backgroundColor = getDiskColor(diskSize);
+        return el;
+      }
+
+      function computeDiskHeight() {
+        const stackEl = pegSlots[0].querySelector(".disks-stack");
+        const available = stackEl ? stackEl.clientHeight : 240;
+        const gap = 1.5;
+        const maxPerDisk = Math.floor((available - gap * state.diskCount) / Math.max(state.diskCount, 1));
+        return Math.max(10, Math.min(28, maxPerDisk));
+      }
+
+      function renderSelection() {
+        pegSlots.forEach((slot, idx) => {
+          slot.classList.toggle("is-selected", idx === state.selectedPeg);
+        });
+        pegLabels.forEach((label, idx) => {
+          label.classList.toggle("is-selected", idx === state.selectedPeg);
+        });
+      }
+
+      function renderBoard() {
+        const diskHeightPx = computeDiskHeight();
+        const minMoves = getMinMoves(state.diskCount);
+
+        renderSelection();
+
+        pegSlots.forEach((slot, idx) => {
+          const stackEl = slot.querySelector(".disks-stack");
+          const floatEl = slot.querySelector(".floating-disk-layer");
+
+          stackEl.innerHTML = "";
+          floatEl.innerHTML = "";
+
+          state.pegs[idx].forEach((diskSize) => {
+            const isLanding = diskSize === state.lastLandedDisk;
+            stackEl.appendChild(createDiskElement(diskSize, diskHeightPx, isLanding));
+          });
+
+          if (state.heldDisk !== null && idx === state.selectedPeg) {
+            floatEl.appendChild(createDiskElement(state.heldDisk, Math.min(diskHeightPx, 26), false));
+          }
+        });
+
+        state.lastLandedDisk = null;
+
+        movesDoneEl.textContent = String(state.moves);
+        movesMinEl.textContent = String(minMoves);
+        movesCounter.classList.toggle("is-over", state.moves > minMoves);
+        diskSummaryEl.textContent = `${state.diskCount} anelli`;
+      }
+
+      function updateControlsUI() {
+        diskRange.value = String(state.diskCount);
+        diskCountDisplay.textContent = String(state.diskCount);
+        minMovesPreview.textContent = String(getMinMoves(state.diskCount));
+        diskDec.disabled = state.diskCount <= MIN_DISKS;
+        diskInc.disabled = state.diskCount >= MAX_DISKS;
+      }
+
+      /* =========================================
+         MODALE IMPOSTAZIONI
+         ========================================= */
+      function openSettings() {
+        settingsModal.classList.add("is-open");
+      }
+
+      function closeSettings() {
+        settingsModal.classList.remove("is-open");
+      }
+
+      function isSettingsOpen() {
+        return settingsModal.classList.contains("is-open");
+      }
+
+      /* =========================================
+         SCHERMO INTERO
+         ========================================= */
+      function toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen();
+          } else {
+            document.exitFullscreen();
+          }
+        } catch (_) {}
+      }
+
+      function updateFullscreenUI() {
+        const isFs = Boolean(document.fullscreenElement);
+        fsIconEnter.style.display = isFs ? "none" : "block";
+        fsIconExit.style.display = isFs ? "block" : "none";
+        fsLabel.textContent = isFs ? "Esci da schermo intero" : "Schermo intero";
+      }
+
+      /* =========================================
+         EVENT LISTENERS
+         ========================================= */
+      pegSlots.forEach((slot) => {
+        slot.addEventListener("click", () => {
+          if (isSettingsOpen()) return;
+          const idx = parseInt(slot.dataset.peg, 10);
+          handlePegAction(idx);
+        });
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (isSettingsOpen()) {
+            closeSettings();
+          } else if (state.heldDisk !== null) {
+            cancelHeldDisk();
+          }
+          return;
+        }
+
+        if (isSettingsOpen()) return;
+
+        switch (e.key) {
+          case "1":
+          case "2":
+          case "3":
+            e.preventDefault();
+            selectPegDirect(parseInt(e.key, 10) - 1);
+            break;
+          case "ArrowLeft":
+          case "a":
+          case "A":
+            e.preventDefault();
+            moveCursor(-1);
+            break;
+          case "ArrowRight":
+          case "d":
+          case "D":
+            e.preventDefault();
+            moveCursor(1);
+            break;
+          case "Enter":
+          case " ":
+          case "ArrowUp":
+          case "ArrowDown":
+            if (e.key === "Enter" && document.activeElement && document.activeElement.tagName === "BUTTON") {
+              return;
+            }
+            e.preventDefault();
+            handlePegAction(state.selectedPeg);
+            break;
+          case "r":
+          case "R":
+            e.preventDefault();
+            resetGame(state.diskCount);
+            break;
+          case "f":
+          case "F":
+            e.preventDefault();
+            toggleFullscreen();
+            break;
+        }
+      });
+
+      btnRestart.addEventListener("click", () => resetGame(state.diskCount));
+      btnPlayAgain.addEventListener("click", () => resetGame(state.diskCount));
+      btnNextLevel.addEventListener("click", () => {
+        if (state.diskCount < MAX_DISKS) {
+          resetGame(state.diskCount + 1);
+        }
+      });
+
+      btnFullscreen.addEventListener("click", toggleFullscreen);
+      document.addEventListener("fullscreenchange", updateFullscreenUI);
+
+      btnSettings.addEventListener("click", openSettings);
+      btnCloseSettings.addEventListener("click", closeSettings);
+      settingsModal.addEventListener("click", (e) => {
+        if (e.target === settingsModal) closeSettings();
+      });
+
+      themeLightBtn.addEventListener("click", () => applyTheme("light"));
+      themeDarkBtn.addEventListener("click", () => applyTheme("dark"));
+      soundOnBtn.addEventListener("click", () => applySound(true));
+      soundOffBtn.addEventListener("click", () => applySound(false));
+
+      diskDec.addEventListener("click", () => resetGame(state.diskCount - 1));
+      diskInc.addEventListener("click", () => resetGame(state.diskCount + 1));
+      diskRange.addEventListener("input", (e) => {
+        const val = parseInt(e.target.value, 10);
+        diskCountDisplay.textContent = String(val);
+        minMovesPreview.textContent = String(getMinMoves(val));
+      });
+      diskRange.addEventListener("change", (e) => {
+        const val = parseInt(e.target.value, 10);
+        resetGame(val);
+      });
+
+      window.addEventListener("resize", renderBoard);
+
+      /* =========================================
+         AVVIO
+         ========================================= */
+      applyTheme(state.theme);
+      applySound(state.sound);
+      resetGame(state.diskCount);
+      updateFullscreenUI();
+    })();
+  </script>
+</body>
+</html>
