@@ -7,13 +7,13 @@
   <style>
     /* =========================================
        DESIGN TOKENS & TEMI
-       Ispirato al design scandinavo, Dieter Rams / Braun e Mini Metro
        ========================================= */
     :root,
     [data-theme="light"] {
       --bg: #f4f2ee;
       --surface: #ffffff;
       --surface-subtle: #ebe8e1;
+      --surface-card: #f8f6f2;
       --border: #dfd9cf;
       --border-strong: #c8c0b4;
       --text: #1d1e20;
@@ -37,31 +37,33 @@
       --contact-shadow: rgba(29, 30, 32, 0.2);
     }
 
+    /* Modalità scura più viva, contrastata e luminosa */
     [data-theme="dark"] {
-      --bg: #141517;
-      --surface: #1e2024;
-      --surface-subtle: #282b30;
-      --border: #2e3238;
-      --border-strong: #434851;
-      --text: #eae8e3;
-      --text-muted: #989b9f;
-      --accent: #e5e2dc;
-      --accent-hover: #f5f3ef;
-      --accent-text: #141517;
-      --wood-base-top: #514a44;
-      --wood-base-bot: #37322e;
-      --peg-light: #71767e;
-      --peg-mid: #535860;
-      --peg-dark: #383c42;
-      --cursor: #eae8e3;
-      --cursor-bg: rgba(234, 232, 227, 0.055);
-      --danger: #e06c65;
-      --success: #5fb885;
-      --shadow-board: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 40px rgba(0, 0, 0, 0.28);
-      --shadow-btn: 0 1px 2px rgba(0, 0, 0, 0.25);
-      --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.55);
-      --overlay-bg: rgba(20, 21, 23, 0.86);
-      --contact-shadow: rgba(0, 0, 0, 0.45);
+      --bg: #11141a;
+      --surface: #1a1f28;
+      --surface-subtle: #242b38;
+      --surface-card: #202632;
+      --border: #2e3747;
+      --border-strong: #465269;
+      --text: #f2f4f8;
+      --text-muted: #9aa5b8;
+      --accent: #e8ecf4;
+      --accent-hover: #ffffff;
+      --accent-text: #11141a;
+      --wood-base-top: #6d5f54;
+      --wood-base-bot: #473d36;
+      --peg-light: #9099aa;
+      --peg-mid: #697282;
+      --peg-dark: #454c59;
+      --cursor: #8fb4ff;
+      --cursor-bg: rgba(143, 180, 255, 0.08);
+      --danger: #ff7a70;
+      --success: #5fd694;
+      --shadow-board: 0 1px 2px rgba(0, 0, 0, 0.35), 0 18px 44px rgba(0, 0, 0, 0.38);
+      --shadow-btn: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.6);
+      --overlay-bg: rgba(17, 20, 26, 0.86);
+      --contact-shadow: rgba(0, 0, 0, 0.52);
     }
 
     /* =========================================
@@ -208,7 +210,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 1.5rem;
+      gap: 1.35rem;
     }
 
     .board-card {
@@ -251,7 +253,7 @@
       justify-content: flex-end;
       border-radius: 12px;
       cursor: pointer;
-      padding-top: 72px; /* Spazio per l'anello sollevato */
+      padding-top: 72px;
       transition: background-color 0.18s ease;
     }
 
@@ -259,12 +261,11 @@
       background-color: var(--cursor-bg);
     }
 
-    /* Indicatore discreto in alto sopra il piolo selezionato */
     .peg-cursor {
       position: absolute;
       top: 10px;
-      width: 28px;
-      height: 3px;
+      width: 30px;
+      height: 3.5px;
       border-radius: 999px;
       background-color: var(--cursor);
       opacity: 0;
@@ -273,11 +274,10 @@
     }
 
     .peg-slot.is-selected .peg-cursor {
-      opacity: 0.85;
+      opacity: 0.92;
       transform: scaleX(1);
     }
 
-    /* Piolo verticale cilindrico sottile */
     .peg-rod {
       position: absolute;
       bottom: 14px;
@@ -289,7 +289,6 @@
       z-index: 1;
     }
 
-    /* Base arrotondata con ombreggiatura di contatto */
     .peg-base {
       width: 92%;
       height: 14px;
@@ -299,7 +298,6 @@
       z-index: 2;
     }
 
-    /* Pila degli anelli */
     .disks-stack {
       position: absolute;
       bottom: 14px;
@@ -314,24 +312,30 @@
       pointer-events: none;
     }
 
-    /* Singolo anello smussato e tattile */
     .disk {
       height: var(--disk-height, 24px);
       border-radius: 8px;
       background-image: linear-gradient(
         180deg,
-        rgba(255, 255, 255, 0.2) 0%,
-        rgba(255, 255, 255, 0.04) 48%,
-        rgba(0, 0, 0, 0.14) 100%
+        rgba(255, 255, 255, 0.24) 0%,
+        rgba(255, 255, 255, 0.05) 48%,
+        rgba(0, 0, 0, 0.16) 100%
       );
-      border: 1px solid rgba(0, 0, 0, 0.14);
+      border: 1px solid rgba(0, 0, 0, 0.16);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.28),
-        0 2px 3px rgba(0, 0, 0, 0.16);
+        inset 0 1px 0 rgba(255, 255, 255, 0.32),
+        0 2px 4px rgba(0, 0, 0, 0.2);
       margin-bottom: 1.5px;
       flex-shrink: 0;
       transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease;
       position: relative;
+    }
+
+    [data-theme="dark"] .disk {
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.36),
+        0 3px 6px rgba(0, 0, 0, 0.38);
     }
 
     .disk.is-landing {
@@ -344,7 +348,6 @@
       100% { transform: translateY(0); }
     }
 
-    /* Anello sollevato sopra il piolo selezionato */
     .floating-disk-layer {
       position: absolute;
       top: 18px;
@@ -361,8 +364,8 @@
     .floating-disk-layer .disk {
       margin-bottom: 0;
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.32),
-        0 12px 22px rgba(0, 0, 0, 0.2);
+        inset 0 1px 0 rgba(255, 255, 255, 0.36),
+        0 12px 24px rgba(0, 0, 0, 0.28);
       animation: diskFloatIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -371,7 +374,6 @@
       100% { transform: translateY(0) scale(1); opacity: 1; }
     }
 
-    /* Shake orizzontale per mossa non valida */
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
       22% { transform: translateX(-7px); }
@@ -383,7 +385,6 @@
       animation: shake 0.28s ease;
     }
 
-    /* Indicatori minimali 1, 2, 3 sotto ogni torre */
     .peg-labels {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -437,13 +438,14 @@
     }
 
     /* =========================================
-       FOOTER / BARRA DI STATO (MOSSE & TIMER)
+       FOOTER / BARRA DI STATO & BANNER INFO
        ========================================= */
     .status-bar {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 0.55rem;
+      gap: 0.75rem;
+      width: 100%;
     }
 
     .metrics-row {
@@ -493,15 +495,50 @@
       border-radius: 7px;
     }
 
-    .hint-line {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      display: flex;
+    /* Banner richiudibile sotto il gioco */
+    .info-banner {
+      display: inline-flex;
       align-items: center;
-      gap: 0.85rem;
-      flex-wrap: wrap;
+      gap: 0.65rem;
+      max-width: 100%;
+      padding: 0.5rem 0.55rem 0.5rem 0.9rem;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.81rem;
+      color: var(--text-muted);
+      box-shadow: var(--shadow-btn);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .info-banner.is-hidden {
+      display: none;
+    }
+
+    .info-banner-text strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .info-banner-close {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
       justify-content: center;
-      text-align: center;
+      flex-shrink: 0;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .info-banner-close:hover {
+      background-color: var(--surface-subtle);
+      color: var(--text);
     }
 
     kbd {
@@ -566,7 +603,7 @@
       font-weight: 600;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      background-color: rgba(47, 125, 82, 0.12);
+      background-color: rgba(47, 125, 82, 0.14);
       color: var(--success);
     }
 
@@ -614,12 +651,12 @@
     }
 
     /* =========================================
-       MODALE IMPOSTAZIONI
+       MODALE IMPOSTAZIONI (ORGANIZZATA A SEZIONI)
        ========================================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background-color: rgba(0, 0, 0, 0.34);
+      background-color: rgba(0, 0, 0, 0.42);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
       display: flex;
@@ -660,6 +697,10 @@
       justify-content: space-between;
       padding: 1.05rem 1.35rem;
       border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background-color: var(--surface);
+      z-index: 2;
     }
 
     .modal-header h2 {
@@ -688,16 +729,30 @@
     }
 
     .modal-body {
-      padding: 1.3rem 1.35rem;
+      padding: 1.15rem 1.35rem 1.35rem;
       display: flex;
       flex-direction: column;
-      gap: 1.3rem;
+      gap: 1.05rem;
     }
 
-    .setting-group {
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: -0.45rem;
+      padding-left: 0.15rem;
+    }
+
+    .settings-card {
+      background-color: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
       display: flex;
       flex-direction: column;
-      gap: 0.65rem;
+      gap: 0.9rem;
     }
 
     .setting-row {
@@ -707,15 +762,21 @@
       gap: 1rem;
     }
 
+    .settings-card .setting-row + .setting-row {
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+
     .setting-title {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       color: var(--text);
     }
 
     .setting-desc {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--text-muted);
+      margin-top: 0.1rem;
     }
 
     .segmented {
@@ -724,6 +785,7 @@
       border: 1px solid var(--border);
       border-radius: 9px;
       padding: 2px;
+      flex-shrink: 0;
     }
 
     .segmented button {
@@ -732,9 +794,9 @@
       background: transparent;
       color: var(--text-muted);
       font-family: inherit;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 500;
-      padding: 0.36rem 0.78rem;
+      padding: 0.34rem 0.72rem;
       border-radius: 7px;
       cursor: pointer;
       transition: background-color 0.16s ease, color 0.16s ease;
@@ -753,6 +815,7 @@
       border-radius: 9px;
       overflow: hidden;
       background-color: var(--surface);
+      flex-shrink: 0;
     }
 
     .stepper button {
@@ -760,9 +823,9 @@
       border: none;
       background: transparent;
       color: var(--text);
-      width: 34px;
-      height: 34px;
-      font-size: 1.05rem;
+      width: 32px;
+      height: 32px;
+      font-size: 1rem;
       cursor: pointer;
       transition: background-color 0.12s ease;
     }
@@ -777,36 +840,89 @@
     }
 
     .stepper .stepper-value {
-      min-width: 38px;
+      min-width: 36px;
       text-align: center;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
       border-left: 1px solid var(--border);
       border-right: 1px solid var(--border);
-      line-height: 34px;
+      line-height: 32px;
     }
 
     input[type="range"] {
       width: 100%;
       accent-color: var(--accent);
       cursor: pointer;
+      margin: 0;
     }
 
-    .divider {
-      height: 1px;
-      background-color: var(--border);
+    /* Sezione Istruzioni espandibile (accordion) */
+    details.instructions-accordion {
+      background-color: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    details.instructions-accordion summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 0.85rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      transition: background-color 0.14s ease;
+    }
+
+    details.instructions-accordion summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.instructions-accordion summary:hover {
+      background-color: var(--surface-subtle);
+    }
+
+    .accordion-chevron {
+      width: 16px;
+      height: 16px;
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    details.instructions-accordion[open] .accordion-chevron {
+      transform: rotate(180deg);
+    }
+
+    .accordion-content {
+      padding: 0 1rem 1rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      padding-top: 0.9rem;
+    }
+
+    .accordion-subtitle {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.35rem;
     }
 
     .instructions-list {
       margin: 0;
       padding-left: 1.15rem;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       line-height: 1.55;
       color: var(--text-muted);
       display: flex;
       flex-direction: column;
-      gap: 0.32rem;
+      gap: 0.28rem;
     }
 
     .controls-grid {
@@ -814,14 +930,15 @@
       grid-template-columns: auto 1fr;
       gap: 0.48rem 0.95rem;
       align-items: center;
-      font-size: 0.83rem;
+      font-size: 0.81rem;
       color: var(--text-muted);
     }
 
     .controls-grid .keys {
       display: flex;
-      gap: 0.25rem;
+      gap: 0.22rem;
       align-items: center;
+      flex-wrap: wrap;
     }
   </style>
 </head>
@@ -935,10 +1052,18 @@
         </div>
         <div class="timer-display" id="timerDisplay" aria-label="Tempo trascorso">00:00</div>
       </div>
-      <div class="hint-line">
-        <span><kbd>←</kbd> <kbd>→</kbd> o <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> seleziona</span>
-        <span><kbd>Invio</kbd> solleva / posa</span>
-        <span><kbd>Esc</kbd> annulla</span>
+
+      <!-- Banner richiudibile -->
+      <div class="info-banner" id="infoBanner" role="note">
+        <span class="info-banner-text">
+          Per vedere le istruzioni e i comandi di gioco, guarda nelle <strong>Impostazioni → sezione Istruzioni</strong>.
+        </span>
+        <button type="button" class="info-banner-close" id="btnCloseBanner" aria-label="Nascondi avviso">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
       </div>
     </div>
   </main>
@@ -957,22 +1082,20 @@
       </div>
 
       <div class="modal-body">
-        <!-- Tema Chiaro / Scuro -->
-        <div class="setting-group">
+        <!-- Sezione Aspetto & Audio -->
+        <div class="section-label">Aspetto & Audio</div>
+        <div class="settings-card">
           <div class="setting-row">
             <div>
               <div class="setting-title">Tema</div>
-              <div class="setting-desc">Carta calda chiara o ardesia scura</div>
+              <div class="setting-desc">Chiaro caldo o scuro ad alto contrasto</div>
             </div>
             <div class="segmented" role="group" aria-label="Tema">
               <button type="button" id="themeLightBtn">Chiaro</button>
               <button type="button" id="themeDarkBtn">Scuro</button>
             </div>
           </div>
-        </div>
 
-        <!-- Audio -->
-        <div class="setting-group">
           <div class="setting-row">
             <div>
               <div class="setting-title">Suono</div>
@@ -985,10 +1108,9 @@
           </div>
         </div>
 
-        <div class="divider"></div>
-
-        <!-- Numero di anelli (3 - 14) -->
-        <div class="setting-group">
+        <!-- Sezione Partita -->
+        <div class="section-label">Partita</div>
+        <div class="settings-card">
           <div class="setting-row">
             <div>
               <div class="setting-title">Numero di anelli</div>
@@ -1003,41 +1125,52 @@
           <input type="range" id="diskRange" min="3" max="14" value="4" aria-label="Seleziona numero di anelli da 3 a 14" />
         </div>
 
-        <div class="divider"></div>
+        <!-- Sezione Istruzioni espandibile -->
+        <div class="section-label">Aiuto</div>
+        <details class="instructions-accordion" id="instructionsAccordion">
+          <summary>
+            <span>Istruzioni e comandi di gioco</span>
+            <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </summary>
+          <div class="accordion-content">
+            <div>
+              <div class="accordion-subtitle">Come si gioca</div>
+              <ul class="instructions-list">
+                <li>Sposta l'intera pila dalla <strong>Torre 1</strong> alla <strong>Torre 2</strong> oppure alla <strong>Torre 3</strong> (è indifferente quale delle due).</li>
+                <li>Puoi spostare solo <strong>un anello alla volta</strong>, prendendo quello più in alto.</li>
+                <li>Non puoi mai appoggiare un anello <strong>più grande</strong> sopra uno più piccolo.</li>
+              </ul>
+            </div>
 
-        <!-- Regole -->
-        <div class="setting-group">
-          <div class="setting-title">Regole</div>
-          <ul class="instructions-list">
-            <li>Sposta l'intera pila dalla <strong>Torre 1</strong> alla <strong>Torre 2</strong> oppure alla <strong>Torre 3</strong> (è indifferente quale delle due).</li>
-            <li>Puoi spostare solo <strong>un anello alla volta</strong>, prendendo quello più in alto.</li>
-            <li>Non puoi mai appoggiare un anello <strong>più grande</strong> sopra uno più piccolo.</li>
-          </ul>
-        </div>
+            <div>
+              <div class="accordion-subtitle">Comandi da tastiera</div>
+              <div class="controls-grid">
+                <div class="keys"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></div>
+                <div>Solleva o posa direttamente sulla Torre 1, 2 o 3</div>
 
-        <!-- Comandi da tastiera -->
-        <div class="setting-group">
-          <div class="setting-title">Comandi tastiera</div>
-          <div class="controls-grid">
-            <div class="keys"><kbd>←</kbd> <kbd>→</kbd></div>
-            <div>Sposta il cursore (anche <kbd>A</kbd> / <kbd>D</kbd>)</div>
+                <div class="keys"><kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></div>
+                <div>Stesso comportamento rapido di <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></div>
 
-            <div class="keys"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></div>
-            <div>Seleziona direttamente Torre 1, 2 o 3</div>
+                <div class="keys"><kbd>←</kbd> <kbd>→</kbd></div>
+                <div>Sposta il cursore tra le torri</div>
 
-            <div class="keys"><kbd>Invio</kbd></div>
-            <div>Solleva o posa l'anello (anche <kbd>Spazio</kbd>)</div>
+                <div class="keys"><kbd>Invio</kbd></div>
+                <div>Solleva o posa l'anello (anche <kbd>Spazio</kbd>)</div>
 
-            <div class="keys"><kbd>Esc</kbd></div>
-            <div>Annulla anello sollevato o chiudi impostazioni</div>
+                <div class="keys"><kbd>Esc</kbd></div>
+                <div>Annulla anello sollevato o chiudi impostazioni</div>
 
-            <div class="keys"><kbd>R</kbd></div>
-            <div>Ricomincia la partita</div>
+                <div class="keys"><kbd>R</kbd></div>
+                <div>Ricomincia la partita</div>
 
-            <div class="keys"><kbd>F</kbd></div>
-            <div>Schermo intero</div>
+                <div class="keys"><kbd>F</kbd></div>
+                <div>Schermo intero</div>
+              </div>
+            </div>
           </div>
-        </div>
+        </details>
       </div>
     </div>
   </div>
@@ -1047,8 +1180,7 @@
       "use strict";
 
       /* =========================================
-         PALETTE NATURALE PER GLI ANELLI
-         (terracotta, ocra, salvia, ardesia, senape, legno)
+         PALETTE ANELLI (Chiaro caldo / Scuro più vivo)
          ========================================= */
       const RING_PALETTE_LIGHT = [
         "#c97a5b", // terracotta
@@ -1068,20 +1200,20 @@
       ];
 
       const RING_PALETTE_DARK = [
-        "#b86e52",
-        "#bf924f",
-        "#6e876a",
-        "#5c7080",
-        "#a17958",
-        "#8f6052",
-        "#7a7f64",
-        "#52606c",
-        "#ad834c",
-        "#705b4b",
-        "#62705f",
-        "#7d5349",
-        "#48525b",
-        "#544439"
+        "#e86f51", // corallo acceso
+        "#f4b942", // ambra luminosa
+        "#52b788", // verde smeraldo
+        "#4e9af1", // azzurro cobalto
+        "#c77dff", // lavanda viva
+        "#f28482", // salmone caldo
+        "#8ecae6", // cielo chiaro
+        "#e09f3e", // oro antico
+        "#70d6ff", // ciano morbido
+        "#a8dadc", // menta fredda
+        "#d97757", // terracotta viva
+        "#9b89f5", // indaco morbido
+        "#5c9ead", // ottanio
+        "#7e8aa2"  // ardesia chiara
       ];
 
       /* =========================================
@@ -1101,7 +1233,6 @@
         return audioCtx;
       }
 
-      // Tap / clack legnoso caldo calibrato sulla dimensione dell'anello
       function playWoodClick(diskSize, isLift) {
         const ctx = ensureAudio();
         if (!ctx) return;
@@ -1133,7 +1264,6 @@
         osc.stop(now + 0.085);
       }
 
-      // Tono sordo e discreto per mossa non valida
       function playErrorSound() {
         const ctx = ensureAudio();
         if (!ctx) return;
@@ -1157,12 +1287,11 @@
         osc.stop(now + 0.14);
       }
 
-      // Breve arpeggio caldo alla vittoria
       function playVictorySound() {
         const ctx = ensureAudio();
         if (!ctx) return;
 
-        const notes = [329.63, 392.0, 493.88, 659.25]; // Mi4, Sol4, Si4, Mi5
+        const notes = [329.63, 392.0, 493.88, 659.25];
         const start = ctx.currentTime + 0.05;
 
         notes.forEach((freq, i) => {
@@ -1218,6 +1347,9 @@
       const movesMinEl = document.getElementById("movesMin");
       const timerDisplayEl = document.getElementById("timerDisplay");
       const diskSummaryEl = document.getElementById("diskSummary");
+
+      const infoBanner = document.getElementById("infoBanner");
+      const btnCloseBanner = document.getElementById("btnCloseBanner");
 
       const victoryBanner = document.getElementById("victoryBanner");
       const perfectBadge = document.getElementById("perfectBadge");
@@ -1296,6 +1428,19 @@
           localStorage.setItem("hanoi_sound", String(enabled));
         } catch (_) {}
         if (enabled) playWoodClick(2, true);
+      }
+
+      function initBanner() {
+        if (loadBool("hanoi_banner_hidden", false)) {
+          infoBanner.classList.add("is-hidden");
+        }
+      }
+
+      function hideBanner() {
+        infoBanner.classList.add("is-hidden");
+        try {
+          localStorage.setItem("hanoi_banner_hidden", "true");
+        } catch (_) {}
       }
 
       function getMinMoves(n) {
@@ -1406,12 +1551,6 @@
       function moveCursor(delta) {
         if (state.won) return;
         state.selectedPeg = (state.selectedPeg + delta + 3) % 3;
-        renderBoard();
-      }
-
-      function selectPegDirect(pegIndex) {
-        if (state.won || pegIndex < 0 || pegIndex > 2) return;
-        state.selectedPeg = pegIndex;
         renderBoard();
       }
 
@@ -1594,21 +1733,30 @@
         if (isSettingsOpen()) return;
 
         switch (e.key) {
+          /* Gioca direttamente con 1/2/3 o A/S/D: solleva o posa */
           case "1":
-          case "2":
-          case "3":
-            e.preventDefault();
-            selectPegDirect(parseInt(e.key, 10) - 1);
-            break;
-          case "ArrowLeft":
           case "a":
           case "A":
+            e.preventDefault();
+            handlePegAction(0);
+            break;
+          case "2":
+          case "s":
+          case "S":
+            e.preventDefault();
+            handlePegAction(1);
+            break;
+          case "3":
+          case "d":
+          case "D":
+            e.preventDefault();
+            handlePegAction(2);
+            break;
+          case "ArrowLeft":
             e.preventDefault();
             moveCursor(-1);
             break;
           case "ArrowRight":
-          case "d":
-          case "D":
             e.preventDefault();
             moveCursor(1);
             break;
@@ -1634,6 +1782,8 @@
             break;
         }
       });
+
+      btnCloseBanner.addEventListener("click", hideBanner);
 
       btnRestart.addEventListener("click", () => resetGame(state.diskCount));
       btnPlayAgain.addEventListener("click", () => resetGame(state.diskCount));
@@ -1674,6 +1824,7 @@
       /* =========================================
          AVVIO
          ========================================= */
+      initBanner();
       applyTheme(state.theme);
       applySound(state.sound);
       resetGame(state.diskCount);
